@@ -18,7 +18,7 @@ export const testimonials = [
   },
   {
     testimony:
-      "Thanks to LendX, I accessed a micro-loan to expand my market stall. The M-Pesa integration made it simple to deposit funds, and the platform’s security gives me peace of mind.",
+      "Thanks to LendX, I accessed a micro-loan to expand my market stall. The seamless swap made it simple to deposit funds, and the platform’s security gives me peace of mind.",
     person: 'Cameron Williamson',
     avatar: cameron_williamson,
   },
@@ -30,7 +30,7 @@ export const testimonials = [
   },
   {
     testimony:
-      "LendX helped me secure a micro-loan for my business without needing a bank account. The Sonic network’s low fees and the mock M-Pesa system made everything seamless and affordable.",
+      "LendX helped me secure a micro-loan for my business without needing a bank account. The Sonic network’s low fees and the easy swapping system made everything seamless and affordable.",
     person: 'Cameron Williamson',
     avatar: cameron_williamson,
   },

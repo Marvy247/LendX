@@ -10,6 +10,6 @@ export const paragraphPhrases = [
 export const mobilePhrases = ['Build Your', 'Future'];
 export const mobileParagraphPhrases = [
   'LendX gives easy loans to Africa’s farmers and entrepreneurs.',
-  'Use NFTs or tokens and M-Pesa on Sonic’s fast network.',
+  'Use NFTs or tokens on Sonic’s fast network.',
   'Grow your dreams today!'
 ];

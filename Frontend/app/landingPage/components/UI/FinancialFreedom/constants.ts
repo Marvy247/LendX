@@ -11,7 +11,7 @@ export const desktopParagraphPhrase = [
 export const desktopBriefNotePhrase = [
   'Micro-loans,',
   'NFT collateral,',
-  'M-Pesa integration,',
+  'Seamless Swapping ,',
   'all in one platform.',
 ];
 
@@ -27,7 +27,7 @@ export const mobileBriefNotePhrase = [
   'Micro-loans,',
   'NFT',
   'collateral,',
-  'M-Pesa',
+  'Swapping',
   'integration,',
   'all in one',
   'platform.',
@@ -47,9 +47,9 @@ export const edges = [
     icon: ic_circle_stack,
   },
   {
-    point: 'Seamless M-Pesa integration',
+    point: 'Seamless Swapping',
     details:
-      'Convert fiat to crypto (130 KES = 1 USDC) with our mock M-Pesa system, enabling easy deposits and mobile-friendly access.',
+      'Convert fiat to crypto (1550 NGN = 1 USDC) with our Offramping system, enabling easy deposits and mobile-friendly access.',
     icon: ic_arrows_left_right,
   },
 ];

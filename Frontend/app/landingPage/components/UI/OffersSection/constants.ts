@@ -10,14 +10,14 @@ export const desktopHeaderPhrases = [
 ];
 export const desktopParagraphPhrase = [
   'LendX provides micro-lending tools for unbanked farmers and entrepreneurs.',
-  'Join us on the Sonic network to access loans, collateral, and M-Pesa integration.',
+  'Join us on the Sonic network to access loans, collateral, and seamless swapping.',
 ];
 
 // For mobile
 export const mobileParagraphPhrase = [
   'LendX provides micro-lending tools for unbanked',
   'farmers and entrepreneurs. Join us on the Sonic',
-  'network for loans, collateral, and M-Pesa integration.',
+  'network for loans, collateral, and seamless swapping.',
 ];
 
 export const offers = [

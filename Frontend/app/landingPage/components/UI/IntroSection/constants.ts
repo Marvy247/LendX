@@ -6,7 +6,7 @@ import ic_lock_closed from '../../../../public/svgs/ic_lock_closed.svg';
 export const desktopHeaderPhrase = ['Introducing LendX’s', 'Micro-Lending Tools'];
 export const desktopParagraphPhrase = [
   'Discover LendX’s innovative platform for unbanked farmers and entrepreneurs.',
-  'Access micro-loans, NFT collateral, and M-Pesa integration on the Sonic network with ease and security.',
+  'Access micro-loans, NFT collateral, and seamless swapping on the Sonic network with ease and security.',
 ];
 
 // For mobile
@@ -14,7 +14,7 @@ export const mobileHeaderPhrase = ['Introducing LendX’s', 'Micro-Lending Tools
 export const mobileParagraphPhrase = [
   'Discover LendX’s innovative platform for unbanked',
   'farmers and entrepreneurs. Access micro-loans, NFT',
-  'collateral, and M-Pesa integration with ease and security.',
+  'collateral, and seamless swapping with ease and security.',
 ];
 
 export const edges = [

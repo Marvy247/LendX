@@ -42,7 +42,7 @@ export const desktopHeaderPhrase = [
 ];
 export const desktopParagraphPhrase = [
   'LendX empowers unbanked farmers and entrepreneurs with micro-lending tools.',
-  'Our Sonic network platform simplifies borrowing and lending with M-Pesa integration.',
+  'Our Sonic network platform simplifies borrowing and lending with seamless swapping.',
 ];
 
 // For mobile
@@ -53,5 +53,5 @@ export const mobileHeaderPhrase = [
 export const mobileParagraphPhrase = [
   'LendX empowers unbanked farmers and entrepreneurs',
   'with micro-lending tools. Our Sonic network platform',
-  'simplifies borrowing and lending with M-Pesa integration.',
+  'simplifies borrowing and lending with seamless swapping.',
 ];

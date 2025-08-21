@@ -36,6 +36,6 @@ export const faqData: FAQItem[] = [
   {
     question: 'What benefits does LendX offer for wealth management?',
     answer:
-      'LendX supports financial inclusion for unbanked farmers and entrepreneurs in Africa by offering low-cost micro-loans, M-Pesa integration (mock), and cross-chain NFT collateral. Depositors earn FeeM rewards, fostering wealth-building opportunities.',
+      'LendX supports financial inclusion for unbanked farmers and entrepreneurs in Africa by offering low-cost micro-loans and cross-chain NFT collateral. Depositors earn FeeM rewards, fostering wealth-building opportunities.',
   },
 ];
