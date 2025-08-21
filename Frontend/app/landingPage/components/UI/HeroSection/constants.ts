@@ -3,7 +3,7 @@
 export const phrases = ['Build Your Future', 'With LendX'];
 export const paragraphPhrases = [
   'LendX offers easy micro-loans for Africa’s farmers and entrepreneurs on Sonic’s fast network.',
-  'Use NFTs or tokens as collateral, swap cash to crypto with M-Pesa, and grow your dreams today!'
+  'Use NFTs or tokens as collateral, swap cash to crypto instantly, and grow your dreams today!'
 ];
 
 // For mobile
