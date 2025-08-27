@@ -198,7 +198,7 @@ export class UniswapV3Service {
   private getTokenDecimals(tokenAddress: string): number {
     // Map token addresses to their decimals
     const tokenMap: { [key: string]: number } = {
-      [CONTRACT_ADDRESSES.TEST_S]: TOKEN_DECIMALS.S,
+      [CONTRACT_ADDRESSES.TEST_STK]: TOKEN_DECIMALS.STK,
       [CONTRACT_ADDRESSES.TEST_USDC]: TOKEN_DECIMALS.USDC,
       [CONTRACT_ADDRESSES.TEST_ETH]: TOKEN_DECIMALS.ETH
     };
