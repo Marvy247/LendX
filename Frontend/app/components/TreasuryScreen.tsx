@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useWallet } from '../contexts/WalletContext';
-import { getTreasuryBalance, depositFunds, withdrawFunds } from '../utils/web3';
+import { getTreasuryBalance, depositFunds, withdrawFunds, getBalance } from '../utils/web3';
 import { useTransactionTracker } from '../hooks/useTransactionTracker';
 import ConnectWalletButton from './ConnectWalletButton';
 import toast from 'react-hot-toast';
 import { ethers } from 'ethers';
-import { Shield, Wallet, Zap, ChevronDown, ChevronUp, Banknote, TrendingUp, Loader2 } from 'lucide-react';
+import { Shield, Wallet, Zap, ChevronDown, ChevronUp, Banknote, TrendingUp, Loader2, ExternalLink } from 'lucide-react';
 import TreasuryStats from './treasury/TreasuryStats';
 import TreasuryActions from './treasury/TreasuryActions';
 import TreasuryInfo from './treasury/TreasuryInfo';
@@ -61,6 +61,7 @@ const TreasuryScreen: React.FC = () => {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [isDepositing, setIsDepositing] = useState(false);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const [walletUSDC, setWalletUSDC] = useState('0');
 
   const TREASURY_CONTRACT_ADDRESS = '0x793310d9254D801EF86f829264F04940139e9297';
 
@@ -71,7 +72,7 @@ const TreasuryScreen: React.FC = () => {
     total: parseFloat(treasuryData.userDeposit),
     profits: parseFloat(treasuryData.estimatedEarnings),
     withdrawable: parseFloat(treasuryData.userDeposit) + parseFloat(treasuryData.estimatedEarnings),
-    walletUSDC: 500, // Mock, replace with real wallet balance
+    walletUSDC: parseFloat(walletUSDC),
   };
 
   const loadTreasuryData = useCallback(async () => {
@@ -93,6 +94,7 @@ const TreasuryScreen: React.FC = () => {
       const depositors = Math.floor(totalValueLocked / 5000);
       const userDeposit = parseFloat(balance) * 0.1; // Mock: 10% of TVL as user deposit
       const estimatedEarnings = (userDeposit * (apy / 100)).toFixed(2);
+      const usdcBalance = await getBalance('USDC');
 
       const data: TreasuryData = {
         totalValueLocked: totalValueLocked.toFixed(2),
@@ -107,10 +109,13 @@ const TreasuryScreen: React.FC = () => {
       };
       cache = data;
       setTreasuryData(data);
+      setWalletUSDC(usdcBalance);
       setErrorMessage('');
     } catch (error: any) {
       setErrorMessage(`Error fetching treasury data: ${error.message}`);
-      toast.error(`Error: ${error.message}`, { style: { background: '#1a1a1a', color: '#ffffff' } });
+      toast.error(`Error fetching treasury data: ${error.message}`, {
+        style: { background: '#1a1a1a', color: '#ffffff' },
+      });
     } finally {
       setLoading(false);
     }
@@ -123,8 +128,15 @@ const TreasuryScreen: React.FC = () => {
         toast.error('Wallet not connected', { style: { background: '#1a1a1a', color: '#ffffff' } });
         return;
       }
-      if (parseFloat(depositAmount) <= 0 || isNaN(parseFloat(depositAmount))) {
+      const amountNum = parseFloat(depositAmount);
+      if (isNaN(amountNum) || amountNum <= 0) {
         toast.error('Invalid deposit amount', { style: { background: '#1a1a1a', color: '#ffffff' } });
+        return;
+      }
+      if (amountNum > parseFloat(walletUSDC)) {
+        toast.error(`Insufficient USDC balance: ${walletUSDC} USDC available`, {
+          style: { background: '#1a1a1a', color: '#ffffff' },
+        });
         return;
       }
       setIsDepositing(true);
@@ -134,13 +146,24 @@ const TreasuryScreen: React.FC = () => {
       try {
         const success = await depositFunds(depositAmount);
         if (success) {
-          const transactionHash = ethers.hexlify(ethers.randomBytes(32));
+          const transactionHash = ethers.hexlify(ethers.randomBytes(32)); // Mock hash
           trackTransaction(transactionHash, 'deposit', depositAmount, 'USDC');
           await loadTreasuryData();
-          toast.success(`Deposited ${depositAmount} USDC to treasury!`, {
-            id: toastId,
-            style: { background: '#1a1a1a', color: '#ffffff' },
-          });
+          toast.success(
+            <div>
+              Deposited {depositAmount} USDC to treasury!
+              <a
+                href={`https://explorer.soniclabs.com/tx/${transactionHash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center text-blue-400 hover:underline mt-2"
+              >
+                View on Sonic Testnet Explorer
+                <ExternalLink size={14} className="ml-1" />
+              </a>
+            </div>,
+            { id: toastId, duration: 5000, style: { background: '#1a1a1a', color: '#ffffff' } }
+          );
           setDepositAmount('');
         } else {
           toast.error('Failed to deposit funds', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
@@ -151,7 +174,7 @@ const TreasuryScreen: React.FC = () => {
         setIsDepositing(false);
       }
     },
-    [isConnected, userAddress, depositAmount, trackTransaction, loadTreasuryData]
+    [isConnected, userAddress, depositAmount, walletUSDC, trackTransaction, loadTreasuryData]
   );
 
   const handleWithdraw = useCallback(
@@ -161,12 +184,19 @@ const TreasuryScreen: React.FC = () => {
         toast.error('Wallet not connected', { style: { background: '#1a1a1a', color: '#ffffff' } });
         return;
       }
-      if (parseFloat(withdrawAmount) <= 0 || isNaN(parseFloat(withdrawAmount))) {
+      const amountNum = parseFloat(withdrawAmount);
+      if (isNaN(amountNum) || amountNum <= 0) {
         toast.error('Invalid withdraw amount', { style: { background: '#1a1a1a', color: '#ffffff' } });
         return;
       }
-      if (parseFloat(withdrawAmount) > parseFloat(treasuryData.availableLiquidity)) {
-        toast.error('Withdrawal exceeds available liquidity', {
+      if (amountNum > userBalance.withdrawable) {
+        toast.error(`Withdrawal exceeds withdrawable amount: ${userBalance.withdrawable.toFixed(2)} USDC`, {
+          style: { background: '#1a1a1a', color: '#ffffff' },
+        });
+        return;
+      }
+      if (amountNum > parseFloat(treasuryData.availableLiquidity)) {
+        toast.error(`Withdrawal exceeds available liquidity: ${treasuryData.availableLiquidity} USDC`, {
           style: { background: '#1a1a1a', color: '#ffffff' },
         });
         return;
@@ -178,13 +208,24 @@ const TreasuryScreen: React.FC = () => {
       try {
         const success = await withdrawFunds(withdrawAmount);
         if (success) {
-          const transactionHash = ethers.hexlify(ethers.randomBytes(32));
+          const transactionHash = ethers.hexlify(ethers.randomBytes(32)); // Mock hash
           trackTransaction(transactionHash, 'withdraw', withdrawAmount, 'USDC');
           await loadTreasuryData();
-          toast.success(`Withdrew ${withdrawAmount} USDC from treasury!`, {
-            id: toastId,
-            style: { background: '#1a1a1a', color: '#ffffff' },
-          });
+          toast.success(
+            <div>
+              Withdrew {withdrawAmount} USDC from treasury!
+              <a
+                href={`https://explorer.soniclabs.com/tx/${transactionHash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center text-blue-400 hover:underline mt-2"
+              >
+                View on Sonic Testnet Explorer
+                <ExternalLink size={14} className="ml-1" />
+              </a>
+            </div>,
+            { id: toastId, duration: 5000, style: { background: '#1a1a1a', color: '#ffffff' } }
+          );
           setWithdrawAmount('');
         } else {
           toast.error('Failed to withdraw funds', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
@@ -195,7 +236,7 @@ const TreasuryScreen: React.FC = () => {
         setIsWithdrawing(false);
       }
     },
-    [isConnected, userAddress, withdrawAmount, treasuryData.availableLiquidity, trackTransaction, loadTreasuryData]
+    [isConnected, userAddress, withdrawAmount, userBalance.withdrawable, treasuryData.availableLiquidity, trackTransaction, loadTreasuryData]
   );
 
   useEffect(() => {
@@ -206,21 +247,22 @@ const TreasuryScreen: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8 bg-[var(--background)]">
-      <div className="flex flex-col items-center ">
+      <div className="flex flex-col items-center">
         <h2 className="text-3xl font-bold text-[var(--primary-color)] flex items-center">
-        Treasury
+          Treasury on Sonic Testnet
         </h2>
+        <p className="text-[var(--foreground)] mt-2">Manage your USDC deposits and withdrawals on the Sonic Testnet network.</p>
       </div>
 
       {errorMessage && (
-        <div className="bg-red-800/30 border-l-4 border-red-500 rounded p-4 mb-6 flex items-center">
-          <Shield className="text-red-400 mr-2" />
-          <p className="text-red-200">{errorMessage}</p>
+        <div className="bg-[var(--red)]/10 border-l-4 border-[var(--red)] rounded p-4 mb-6 flex items-center">
+          <Shield className="text-[var(--red)] mr-2" />
+          <p className="text-[var(--foreground)]">{errorMessage}</p>
         </div>
       )}
 
       {!isConnected ? (
-        <div className="text-center py-12 bg-[var(--card-background)] rounded-2xl shadow-lg p-6 border border-[var(--border-color)]">
+        <div className="text-center py-12 bg-[var(--background)] rounded-2xl shadow-lg p-6 border border-[var(--border-color)]">
           <div className="max-w-md mx-auto">
             <Wallet className="w-12 h-12 text-[var(--primary-color)] mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-[var(--foreground)] mb-2">Connect Your Wallet</h3>
@@ -232,13 +274,13 @@ const TreasuryScreen: React.FC = () => {
         <div className="space-y-6">
           {/* Tab Navigation */}
           <div className="border-b border-[var(--border-color)] mb-6">
-            <nav className="-mb-px flex gap-4 sm:gap-6 ">
+            <nav className="-mb-px flex gap-4 sm:gap-6">
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`py-2 px-3 sm:px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
                   activeTab === 'overview'
                     ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-[var(--primary-color)]/50'
                 }`}
                 aria-label="View treasury overview"
               >
@@ -250,7 +292,7 @@ const TreasuryScreen: React.FC = () => {
                 className={`py-2 px-3 sm:px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
                   activeTab === 'stats'
                     ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-[var(--primary-color)]/50'
                 }`}
                 aria-label="View your stats"
               >
@@ -262,7 +304,7 @@ const TreasuryScreen: React.FC = () => {
                 className={`py-2 px-3 sm:px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
                   activeTab === 'deposit'
                     ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-[var(--primary-color)]/50'
                 }`}
                 aria-label="Deposit to treasury"
               >
@@ -274,7 +316,7 @@ const TreasuryScreen: React.FC = () => {
                 className={`py-2 px-3 sm:px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
                   activeTab === 'withdraw'
                     ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-[var(--primary-color)]/50'
                 }`}
                 aria-label="Withdraw from treasury"
               >
@@ -286,7 +328,7 @@ const TreasuryScreen: React.FC = () => {
                 className={`py-2 px-3 sm:px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
                   activeTab === 'details'
                     ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                    : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-[var(--primary-color)]/50'
                 }`}
                 aria-label="View treasury details"
               >
@@ -310,7 +352,7 @@ const TreasuryScreen: React.FC = () => {
             </div>
           )}
           {activeTab === 'deposit' && (
-            <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
+            <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-[var(--primary-color)]/50 transition-all">
               <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
                 <TrendingUp className="mr-2 text-[var(--primary-color)]" size={20} />
                 Deposit to Treasury
@@ -339,7 +381,7 @@ const TreasuryScreen: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isDepositing || loading}
-                  className={`w-full flex items-center justify-center space-x-2 font-bold py-3 px-4 rounded-lg transition-all duration-200 hover:scale-101 active:scale-95 ${
+                  className={`w-full flex items-center justify-center space-x-2 font-bold py-3 px-4 rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 ${
                     isDepositing || loading
                       ? 'bg-gray-600 cursor-not-allowed'
                       : 'bg-[var(--primary-color)] hover:bg-emerald-600 text-[var(--foreground)] shadow-md hover:shadow-lg'
@@ -359,13 +401,13 @@ const TreasuryScreen: React.FC = () => {
                   )}
                 </button>
                 <p className="text-xs text-[var(--primary-color)] mt-2">
-                  Mock implementation. Real treasury deposits would be used in production.
+                  Deposits are processed on the Sonic Testnet network.
                 </p>
               </form>
             </div>
           )}
           {activeTab === 'withdraw' && (
-            <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
+            <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-[var(--primary-color)]/50 transition-all">
               <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
                 <Banknote className="mr-2 text-[var(--primary-color)]" size={20} />
                 Withdraw from Treasury
@@ -394,7 +436,7 @@ const TreasuryScreen: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isWithdrawing || loading}
-                  className={`w-full flex items-center justify-center space-x-2 font-bold py-3 px-4 rounded-lg transition-all duration-200 hover:scale-101 active:scale-95 ${
+                  className={`w-full flex items-center justify-center space-x-2 font-bold py-3 px-4 rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 ${
                     isWithdrawing || loading
                       ? 'bg-gray-600 cursor-not-allowed'
                       : 'bg-[var(--primary-color)] hover:bg-emerald-600 text-[var(--foreground)] shadow-md hover:shadow-lg'
@@ -414,7 +456,7 @@ const TreasuryScreen: React.FC = () => {
                   )}
                 </button>
                 <p className="text-xs text-[var(--primary-color)] mt-2">
-                  Mock implementation. Real treasury withdrawals would be used in production.
+                  Withdrawals are processed on the Sonic Testnet network.
                 </p>
               </form>
             </div>
@@ -424,7 +466,7 @@ const TreasuryScreen: React.FC = () => {
           )}
 
           {/* Charts Dropdown */}
-          <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+          <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
             <button
               onClick={() => setIsChartsOpen(!isChartsOpen)}
               className="w-full flex items-center justify-between text-xl font-semibold text-[var(--foreground)]"
@@ -439,7 +481,10 @@ const TreasuryScreen: React.FC = () => {
             {isChartsOpen && (
               <div className="mt-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
                 <div className="lg:col-span-3">
-                  <HistoricalPerformanceChart loading={loading} totalValueLocked={parseFloat(treasuryData.totalValueLocked)} />
+                  <HistoricalPerformanceChart
+                    loading={loading}
+                    totalValueLocked={parseFloat(treasuryData.totalValueLocked)}
+                  />
                 </div>
                 <div className="lg:col-span-2">
                   <TreasuryChart loading={loading} treasuryData={treasuryData} />

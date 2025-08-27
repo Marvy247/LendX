@@ -9,7 +9,8 @@ import { Loader2, Banknote, AlertCircle } from "lucide-react";
 
 const MOCK_EXCHANGE_RATES = {
   USDC: 1600,
-  STK: 2080, 
+  STK: 2080,
+  ETH: 4000000, // Assuming ~$2500 USD * 1600 NGN/USD
 };
 
 const FiatGatewayScreen = () => {
@@ -17,8 +18,6 @@ const FiatGatewayScreen = () => {
   const { trackTransaction } = useTransactionTracker();
 
   const [gatewayType, setGatewayType] = useState('deposit'); // 'deposit' or 'withdraw'
-
-  // Off-ramp state
   const [token, setToken] = useState("USDC");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [nairaAmount, setNairaAmount] = useState("");
@@ -26,8 +25,6 @@ const FiatGatewayScreen = () => {
   const [accountNumber, setAccountNumber] = useState("");
   const [isWithdrawing, setIsWithdrawing] = useState(false);
   const [balance, setBalance] = useState("0");
-
-  // On-ramp state
   const [depositAmount, setDepositAmount] = useState("");
   const [usdcAmount, setUsdcAmount] = useState("");
   const [isDepositing, setIsDepositing] = useState(false);
@@ -83,8 +80,8 @@ const FiatGatewayScreen = () => {
       const bal = await getBalance(token);
       setBalance(bal);
     } catch (error) {
-      console.error("Failed to fetch balance:", error);
-      toast.error("Failed to fetch token balance.");
+      console.error(`Failed to fetch ${token} balance:`, error);
+      toast.error(`Failed to fetch ${token} balance.`, { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
   };
 
@@ -104,18 +101,18 @@ const FiatGatewayScreen = () => {
   const handleOnramp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (parseFloat(depositAmount) <= 0) {
-      return toast.error("Invalid deposit amount.");
+      return toast.error("Invalid deposit amount.", { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
 
     setIsDepositing(true);
-    const toastId = toast.loading("Processing deposit...");
+    const toastId = toast.loading("Processing deposit...", { style: { background: '#1a1a1a', color: '#ffffff' } });
 
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
     const success = Math.random() > 0.1; // 90% success rate
 
     if (success) {
-      toast.success("Deposit successful!", { id: toastId });
+      toast.success("Deposit successful!", { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       const txId = `TXN${Date.now()}`;
       const newTx: Transaction = {
         id: txId,
@@ -128,9 +125,10 @@ const FiatGatewayScreen = () => {
       saveTransaction(newTx);
       trackTransaction(txId, "deposit", usdcAmount, "USDC");
       setDepositAmount("");
-      fetchBalance(); // Refetch balance to show updated USDC
+      setUsdcAmount("");
+      fetchBalance();
     } else {
-      toast.error("Deposit failed. Please try again.", { id: toastId });
+      toast.error("Deposit failed. Please try again.", { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       const txId = `TXN${Date.now()}`;
       const newTx: Transaction = {
         id: txId,
@@ -149,21 +147,21 @@ const FiatGatewayScreen = () => {
   const handleOfframp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (parseFloat(withdrawAmount) > parseFloat(balance)) {
-      return toast.error("Insufficient balance.");
+      return toast.error(`Insufficient ${token} balance.`, { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
     if (!bankName || !accountNumber) {
-      return toast.error("Please provide bank details.");
+      return toast.error("Please provide bank details.", { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
 
     setIsWithdrawing(true);
-    const toastId = toast.loading("Processing withdrawal...");
+    const toastId = toast.loading("Processing withdrawal...", { style: { background: '#1a1a1a', color: '#ffffff' } });
 
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
     const success = Math.random() > 0.1; // 90% success rate
 
     if (success) {
-      toast.success("Withdrawal successful!", { id: toastId });
+      toast.success("Withdrawal successful!", { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       const txId = `TXN${Date.now()}`;
       const newTx: Transaction = {
         id: txId,
@@ -179,11 +177,12 @@ const FiatGatewayScreen = () => {
       saveTransaction(newTx);
       trackTransaction(txId, "withdraw", withdrawAmount, token);
       setWithdrawAmount("");
+      setNairaAmount("");
       setBankName("");
       setAccountNumber("");
       fetchBalance();
     } else {
-      toast.error("Withdrawal failed. Please try again.", { id: toastId });
+      toast.error("Withdrawal failed. Please try again.", { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       const txId = `TXN${Date.now()}`;
       const newTx: Transaction = {
         id: txId,
@@ -203,7 +202,7 @@ const FiatGatewayScreen = () => {
   };
 
   return (
-    <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+    <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
       <div className="flex border-b border-[var(--border-color)] text-[var(--foreground)] mb-4">
         <button
           className={`px-4 py-2 text-lg font-semibold transition-colors ${
@@ -279,9 +278,10 @@ const FiatGatewayScreen = () => {
             >
               <option value="USDC">USDC</option>
               <option value="STK">STK</option>
+              <option value="ETH">ETH</option>
             </select>
             <div className="text-xs text-[var(--primary-color)] mt-1">
-              Available: {parseFloat(balance).toFixed(4)} {token}
+              Available: {parseFloat(balance).toFixed(token === 'USDC' ? 2 : 4)} {token}
             </div>
           </div>
           <div>
@@ -363,7 +363,7 @@ const FiatGatewayScreen = () => {
                         : `${tx.amount} ${tx.token} → ₦${tx.nairaAmount}`}
                     </p>
                     {tx.type === 'Withdrawal' && (
-                        <p className="text-xs text-[var(--foreground)]">{tx.bankName} - {tx.accountNumber}</p>
+                      <p className="text-xs text-[var(--foreground)]">{tx.bankName} - {tx.accountNumber}</p>
                     )}
                   </div>
                   <div className={`font-bold ${tx.status === 'Success' ? 'text-green-400' : 'text-red-400'}`}>

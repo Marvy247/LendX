@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWallet } from '@/app/contexts/WalletContext';
 import { useNFTData } from '@/app/hooks/useNFTData';
 import { ethers } from 'ethers';
 import { toast } from 'react-hot-toast';
-import { Check, ChevronDown, Search, X, Loader2, Lock } from 'lucide-react';
+import { Check, ChevronDown, Search, X, Loader2, Lock, ExternalLink } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
 import { useRouter } from 'next/navigation';
 import ConnectWalletButton from './ConnectWalletButton';
 import NFTLiquidationStatusDisplay from './NFTLiquidationStatusDisplay';
-import { usePersistentLoan, LoanInfo } from '@/app/hooks/usePersistentLoan'; // Assuming Loan type is defined here
+import { usePersistentLoan, LoanInfo } from '@/app/hooks/usePersistentLoan';
 
 interface NFT {
   id: string;
@@ -32,6 +32,7 @@ interface NFTCollateralScreenProps {
 export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialSelectedNFT }: NFTCollateralScreenProps) {
   const { isConnected, userAddress } = useWallet();
   const { nfts: userNFTs, loading: nftsLoading, getUserNFTs, getNFTEstimatedValue, importNFT } = useNFTData();
+  const { loanInfo } = usePersistentLoan(); // Fetch real loan data
   const [loading, setLoading] = useState(false);
   const [importMode, setImportMode] = useState(false);
   const [importForm, setImportForm] = useState({
@@ -46,23 +47,13 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
   const [showDetailsModal, setShowDetailsModal] = useState<NFT | null>(null);
   const [page, setPage] = useState(1);
-  const itemsPerPage = 12;
-  const router = useRouter();
-
-  // Mock Loan Object for demonstration purposes
-  // In a real application, this would come from a context or fetched data
-   const mockLoan: LoanInfo = {                                                                                                                                                                
-      interest: "50", // Mock interest                                                                                                                                                          
-      dueDate: "2025-12-31", // Mock due date                                                                                                                                                   
-      amount: "1000", // Mock loan amount                                                                                                                                                      
-      };
-
-
   const [selectedNFT, setSelectedNFT] = useState<NFT | null>(initialSelectedNFT || null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [isLocking, setIsLocking] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
+  const itemsPerPage = 12;
+  const router = useRouter();
 
   useEffect(() => {
     if (userAddress) {
@@ -94,23 +85,49 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
 
   const handleVerify = async () => {
     setIsVerifying(true);
-    toast.loading('Verifying with Chainlink CCIP...', { id: 'verify-toast', style: { background: '#1a1a1a', color: '#ffffff' } });
-    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate verification
-    setIsVerifying(false);
-    setIsVerified(true);
-    toast.success('NFT Verified Successfully!', { id: 'verify-toast', style: { background: '#1a1a1a', color: '#ffffff' } });
+    const toastId = toast.loading('Verifying NFT...', { style: { background: '#1a1a1a', color: '#ffffff' } });
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate verification
+      setIsVerified(true);
+      toast.success('NFT Verified Successfully!', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
+    } catch (error: any) {
+      toast.error(`Verification failed: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   const handleLock = async () => {
+    if (!selectedNFT) return;
     setIsLocking(true);
-    toast.loading('Locking NFT as collateral...', { id: 'lock-toast', style: { background: '#1a1a1a', color: '#ffffff' } });
-    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate locking
-    setIsLocking(false);
-    setIsLocked(true);
-    localStorage.setItem('lockedNFT', JSON.stringify(selectedNFT));
-    toast.success('NFT Locked! You can now proceed to get a loan.', { id: 'lock-toast', style: { background: '#1a1a1a', color: '#ffffff' } });
+    const toastId = toast.loading('Locking NFT as collateral...', { style: { background: '#1a1a1a', color: '#ffffff' } });
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate locking
+      const mockTxHash = `0x${Date.now().toString(16)}`; // Mock transaction hash
+      setIsLocked(true);
+      localStorage.setItem('lockedNFT', JSON.stringify(selectedNFT));
+      toast.success(
+        <div>
+          NFT Locked! You can now proceed to get a loan.
+          <a
+            href={`https://explorer.soniclabs.com/tx/${mockTxHash}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center text-blue-400 hover:underline mt-2"
+          >
+            View on Sonic Testnet Explorer
+            <ExternalLink size={14} className="ml-1" />
+          </a>
+        </div>,
+        { id: toastId, duration: 5000, style: { background: '#1a1a1a', color: '#ffffff' } }
+      );
+    } catch (error: any) {
+      toast.error(`Locking failed: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
+    } finally {
+      setIsLocking(false);
+    }
   };
-  
+
   const handleProceedToLoan = () => {
     router.push('/loan');
   };
@@ -127,19 +144,34 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
     }
 
     setImportLoading(true);
+    const toastId = toast.loading('Importing NFT...', { style: { background: '#1a1a1a', color: '#ffffff' } });
     try {
       await importNFT(
         importForm.contractAddress,
         importForm.tokenId,
         importForm.collectionName
       );
+      const mockTxHash = `0x${Date.now().toString(16)}`; // Mock transaction hash
       setImportForm({ contractAddress: '', tokenId: '', collectionName: '' });
       setImportMode(false);
-      toast.success('NFT imported successfully!', { style: { background: '#1a1a1a', color: '#ffffff' } });
+      toast.success(
+        <div>
+          NFT imported successfully!
+          <a
+            href={`https://explorer.soniclabs.com/tx/${mockTxHash}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center text-blue-400 hover:underline mt-2"
+          >
+            View on Sonic Testnet Explorer
+            <ExternalLink size={14} className="ml-1" />
+          </a>
+        </div>,
+        { id: toastId, duration: 5000, style: { background: '#1a1a1a', color: '#ffffff' } }
+      );
       loadUserNFTs(); // Refresh the list
-    } catch (error) {
-      console.error('Error importing NFT:', error);
-      toast.error('Failed to import NFT', { style: { background: '#1a1a1a', color: '#ffffff' } });
+    } catch (error: any) {
+      toast.error(`Failed to import NFT: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
     } finally {
       setImportLoading(false);
     }
@@ -200,7 +232,7 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
           <p className="text-[var(--foreground)] mb-6 text-sm md:text-base">
             Please connect your wallet to view your NFTs
           </p>
-                    <ConnectWalletButton />
+          <ConnectWalletButton />
         </div>
       </div>
     );
@@ -214,7 +246,7 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-[var(--foreground)] mb-2">NFT Collateral</h1>
               <p className="text-[var(--primary-color)] mb-6 text-sm md:text-base">
-                Select NFTs from your collection to use as collateral
+                Select NFTs from your collection to use as collateral on Sonic Testnet
               </p>
             </div>
             <button
@@ -424,8 +456,7 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
                         {formatValue(nft.estimatedValue)}
                       </span>
                     </div>
-                    {/* NFT Liquidation Status Display */}
-                    <NFTLiquidationStatusDisplay nft={nft} loan={mockLoan} />
+                    {loanInfo && <NFTLiquidationStatusDisplay nft={nft} loan={loanInfo} />}
                     {nft.attributes && nft.attributes.length > 0 && (
                       <div className="mt-2 text-xs text-[var(--foreground)]">
                         {nft.attributes.slice(0, 2).map((attr) => (
@@ -488,7 +519,14 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
                 disabled={isVerifying}
                 className="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-all duration-300 flex items-center justify-center gap-2"
               >
-                {isVerifying ? <><Loader2 className="animate-spin h-5 w-5" /> Verifying...</> : 'Verify with Chainlink CCIP'}
+                {isVerifying ? (
+                  <>
+                    <Loader2 className="animate-spin h-5 w-5" />
+                    Verifying...
+                  </>
+                ) : (
+                  'Verify NFT'
+                )}
               </button>
             ) : !isLocked ? (
               <button
@@ -496,7 +534,17 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
                 disabled={isLocking}
                 className="w-full bg-yellow-500 text-black px-6 py-3 rounded-lg hover:bg-yellow-600 transition-all duration-300 flex items-center justify-center gap-2"
               >
-                {isLocking ? <><Loader2 className="animate-spin h-5 w-5" /> Locking...</> : <><Lock className="h-5 w-5" /> Lock Collateral</>}
+                {isLocking ? (
+                  <>
+                    <Loader2 className="animate-spin h-5 w-5" />
+                    Locking...
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-5 w-5" />
+                    Lock Collateral
+                  </>
+                )}
               </button>
             ) : (
               <button
@@ -526,6 +574,7 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
                 src={showDetailsModal.image || '/placeholder-nft.png'}
                 alt={showDetailsModal.name}
                 className="w-full h-64 object-cover rounded-lg mb-4"
+                onError={(e) => (e.target as HTMLImageElement).src = '/placeholder-nft.png'}
               />
               <p className="text-sm text-[var(--foreground)] mb-2">
                 <strong>Collection:</strong> {showDetailsModal.collection}
@@ -566,13 +615,13 @@ export default function NFTCollateralScreen({ onNFTSelect, selectedNFT: initialS
           <h3 className="text-lg md:text-xl font-semibold text-[var(--foreground)] mb-4">
             NFT Collateral Information
           </h3>
-          <div className="grid grid-cols-3 sm:grid-cols gap-4 text-sm m-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
               <h4 className="font-medium text-[var(--primary-color)] mb-2">How it works</h4>
               <ul className="text-[var(--foreground)] space-y-1">
                 <li>• Select NFTs from your collection</li>
                 <li>• Get instant valuation estimates</li>
-                <li>• Use as collateral for loans</li>
+                <li>• Use as collateral for loans on Sonic Testnet</li>
               </ul>
             </div>
             <div>

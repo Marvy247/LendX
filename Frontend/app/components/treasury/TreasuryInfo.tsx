@@ -15,13 +15,13 @@ const TreasuryInfo: React.FC<TreasuryInfoProps> = ({ treasuryContractAddress }) 
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
+      <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
         <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
           <Banknote className="mr-2 text-[var(--primary-color)]" size={20} />
           About the Treasury
         </h3>
         <p className="text-sm text-[var(--foreground)]">
-          Your deposits to the SonicFi Treasury are lent to users as micro-loans, enabling financial access for the unbanked. As a depositor, you earn the majority of the profits from loan interest, supporting a sustainable lending ecosystem powered by Sonic’s fast and low-cost transactions.
+          Your deposits to the LendX Treasury are lent to users as micro-loans, enabling financial access for the unbanked. As a depositor, you earn the majority of the profits from loan interest, supporting a sustainable lending ecosystem powered by Sonic's’s fast and low-cost transactions.
         </p>
       </div>
       <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">

@@ -15,7 +15,7 @@ interface TreasuryActionsProps {
 
 const TreasuryActions: React.FC<TreasuryActionsProps> = ({ userBalance }) => {
   return (
-    <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all" aria-label="Your balance overview">
+    <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all" aria-label="Your balance overview">
       <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
         <Wallet className="mr-2 text-[var(--primary-color)]" size={20} />
         Your Balance

@@ -1,6 +1,7 @@
 export const CONTRACT_ADDRESSES = {
+
   // Test Tokens
-  TEST_S: "0x90b88C638A233EF78d8f54e60e0e27352C03F59e",
+  TEST_STK: "0x90b88C638A233EF78d8f54e60e0e27352C03F59e",
   TEST_USDC: "0x97a15306364e1025e07010a7f79B9664638598AE",
   TEST_ETH: "0x844cf0dcAFE0c305df0f15eB8bde02459AaB74aB",
   
@@ -22,25 +23,42 @@ export const DEMO_WALLETS = {
   CHARITY: "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
 };
 
-export const SONIC_CONFIG = {
-  chainId: 57054,
+export const SONIC_TESTNET_CONFIG = {
+  chainId: 4202,
   rpcUrl: 'https://rpc.blaze.soniclabs.com',
-  blockExplorer: 'https://testnet.soniclabs.com',
+  blockExplorer: 'https://explorer.soniclabs.com',
   nativeCurrency: {
-    name: 'Sonic',
-    symbol: 'S',
+    name: 'Sepolia ETH',
+    symbol: 'ETH',
     decimals: 18
   }
 };
 
 export const TOKEN_DECIMALS = {
-  S: 18,
+  STK: 18,
   USDC: 6,
   ETH: 18
 };
 
 export const TOKEN_SYMBOLS = {
-  TEST_S: 'S',
+  TEST_STK: 'STK',
   TEST_USDC: 'USDC',
   TEST_ETH: 'ETH'
 };
+
+export const NETWORKS = {
+  SonicTestnet: {
+    chainId: 4202,
+    name: 'Sonic Testnet',
+    rpcUrl: 'https://rpc.blaze.soniclabs.com',
+    blockExplorer: 'https://explorer.soniclabs.com',
+    nativeCurrency: {
+      name: 'Sonic Token',
+      symbol: 'STK',
+      decimals: 18
+    },
+    testnet: true
+  }
+};
+
+export const DEFAULT_NETWORK = NETWORKS.SonicTestnet;

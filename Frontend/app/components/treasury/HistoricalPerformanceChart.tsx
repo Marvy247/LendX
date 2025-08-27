@@ -121,7 +121,7 @@ const HistoricalPerformanceChart: React.FC<HistoricalPerformanceChartProps> = ({
   };
 
   return (
-    <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all" aria-label="Historical performance chart">
+    <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all" aria-label="Historical performance chart">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-xl font-semibold text-[var(--foreground)] flex items-center">
           <TrendingUp className="mr-2 text-[var(--primary-color)]" size={20} />

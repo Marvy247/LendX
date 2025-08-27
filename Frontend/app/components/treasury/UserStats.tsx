@@ -14,7 +14,7 @@ interface UserStatsProps {
 
 const UserStats: React.FC<UserStatsProps> = ({ userStats, loading }) => {
   return (
-    <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
+    <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
       <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
         <PiggyBank className="mr-2 text-[var(--primary-color)]" size={20} />
         Your Stats

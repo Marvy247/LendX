@@ -20,7 +20,7 @@ interface TreasuryChartProps {
 const TreasuryChart: React.FC<TreasuryChartProps> = ({ loading, treasuryData }) => {
   if (loading) {
     return (
-      <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] animate-pulse">
+      <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] animate-pulse">
         <div className="h-64 w-full bg-[var(--input-background)] rounded"></div>
       </div>
     );

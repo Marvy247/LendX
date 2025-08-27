@@ -10,10 +10,10 @@ import toast from 'react-hot-toast';
 import { 
   ArrowRight, Banknote, Clock, Copy, CreditCard, 
   Gem, HandCoins, Loader2, Lock, Shield, 
-  Unlock, Wallet, Zap, RefreshCw 
+  Unlock, Wallet, Zap, RefreshCw, ExternalLink 
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { NFT } from '../hooks/useNFTData'; // Import NFT type
+import { NFT } from '../hooks/useNFTData';
 import NFTLiquidationStatusDisplay from './NFTLiquidationStatusDisplay';
 
 const EnhancedLoanScreen = () => {
@@ -54,6 +54,7 @@ const EnhancedLoanScreen = () => {
       refreshLoan();
     } catch (error: any) {
       setErrorMessage(`Error fetching loan details: ${error.message}`);
+      toast.error(`Error fetching loan details: ${error.message}`, { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
   }, [isConnected, userAddress, refreshLoan]);
 
@@ -66,33 +67,47 @@ const EnhancedLoanScreen = () => {
   const handleRequestLoan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isConnected || !userAddress) {
-      toast.error('Wallet not connected');
+      toast.error('Wallet not connected', { style: { background: '#1a1a1a', color: '#ffffff' } });
       return;
     }
     if (parseFloat(loanAmount) <= 0 || isNaN(parseFloat(loanAmount))) {
-      toast.error('Invalid loan amount');
+      toast.error('Invalid loan amount', { style: { background: '#1a1a1a', color: '#ffffff' } });
       return;
     }
     if (!lockedNFT) {
-      toast.error('Collateral not locked');
+      toast.error('Collateral not locked', { style: { background: '#1a1a1a', color: '#ffffff' } });
       return;
     }
 
     setIsLoading(true);
-    const toastId = toast.loading('Requesting loan...');
+    const toastId = toast.loading('Requesting loan...', { style: { background: '#1a1a1a', color: '#ffffff' } });
     try {
       const { success, transactionHash } = await mockRequestLoan(loanAmount, duration);
       if (success && transactionHash) {
         trackTransaction(transactionHash, 'loan', loanAmount, 'USDC');
         refreshLoan();
-        toast.success(`Loan of ${loanAmount} USDC approved!`, { id: toastId });
+        toast.success(
+          <div>
+            Loan of {loanAmount} USDC approved!
+            <a
+              href={`https://explorer.soniclabs.com/tx/${transactionHash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center text-blue-400 hover:underline mt-2"
+            >
+              View on Sonic Testnet Explorer
+              <ExternalLink size={14} className="ml-1" />
+            </a>
+          </div>,
+          { id: toastId, duration: 5000, style: { background: '#1a1a1a', color: '#ffffff' } }
+        );
         setLoanAmount('');
         setDuration('30');
       } else {
-        toast.error('Failed to request loan', { id: toastId });
+        toast.error('Failed to request loan', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       }
     } catch (error: any) {
-      toast.error(`Error: ${error.message}`, { id: toastId });
+      toast.error(`Error: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
     } finally {
       setIsLoading(false);
     }
@@ -101,32 +116,19 @@ const EnhancedLoanScreen = () => {
   const copyAddress = () => {
     if (userAddress) {
       navigator.clipboard.writeText(userAddress);
-      toast.success('Address copied to clipboard');
+      toast.success('Address copied to clipboard', { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
   };
 
   return (
-    <div className="w-full min-h-screen bg-[var(--background)] rounded-2xl shadow-xl border border-[var(--border-color)]">
+    <div className="w-full min-h-screen bg-[var(--background)] rounded-2xl shadow-xl border border-[var(--border-color)] p-6">
       <div className="flex flex-col items-center ">
         <div className="flex items-center justify-center">
           <h2 className="text-3xl font-bold text-[var(--primary-color)]">
             Request A Loan
           </h2>
         </div>
-        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-white">
-          <div className="flex items-center">
-            <Zap size={16} className="mr-1 text-[var(--primary-color)]" />
-            <span>Powered by Sonic</span> 
-          </div>
-          <div className="flex items-center">
-            <Clock size={16} className="mr-1 text-[var(--primary-color)]" />
-            <span>~2s confirmations</span>
-          </div>
-          <div className="flex items-center">
-            <Gem size={16} className="mr-1 text-[var(--primary-color)]" />
-            <span>~$0.001 fees</span>
-          </div>
-        </div>
+
       </div>
 
       {errorMessage && (
@@ -147,11 +149,11 @@ const EnhancedLoanScreen = () => {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+          <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-semibold text-[var(--foreground)] flex items-center">
                 <CreditCard className="mr-2 text-[var(--primary-color)]" />
-                Loan Overview
+                Select Your NFT
               </h3>
               <button
                 onClick={refreshLoan}
@@ -190,12 +192,16 @@ const EnhancedLoanScreen = () => {
                     Collateral Locked
                   </h4>
                   <div className="flex items-center gap-4">
-                    <img src={lockedNFT.image} alt={lockedNFT.name} className="w-24 h-24 rounded-lg object-cover border-2 border-purple-400" />
+                    <img 
+                      src={lockedNFT.image} 
+                      alt={lockedNFT.name} 
+                      className="w-24 h-24 rounded-lg object-cover border-2 border-purple-400" 
+                      onError={(e) => (e.currentTarget.src = '/placeholder-nft.png')}
+                    />
                     <div>
                       <p className="font-bold text-lg text-[var(--foreground)]">{lockedNFT.name}</p>
                       <p className="text-sm text-gray-400">{lockedNFT.collection}</p>
                       <p className="text-sm text-[var(--primary-color)]">Value: ${lockedNFT.estimatedValue.toLocaleString()}</p>
-                      {/* NFT Liquidation Status Display */}
                       {loanInfo && <NFTLiquidationStatusDisplay nft={lockedNFT} loan={loanInfo} />}
                     </div>
                   </div>
@@ -229,7 +235,7 @@ const EnhancedLoanScreen = () => {
                     </div>
                   </div>
                   <button
-                    onClick={() => window.location.href = '/repay'}
+                    onClick={() => router.push('/repay')}
                     className="mt-4 w-full bg-orange-600 hover:bg-orange-700 text-[var(--foreground)] font-medium py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center shadow-md hover:shadow-lg"
                   >
                     <span className="mr-2">💰</span>
@@ -240,7 +246,7 @@ const EnhancedLoanScreen = () => {
             </div>
           </div>
 
-          <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+          <div className="bg-[var(--background)] rounded-2xl p-6 mt-6 shadow-lg border border-[var(--border-color)]">
             <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
               <HandCoins className="mr-2 text-[var(--primary-color)]" />
               Request Loan
@@ -248,7 +254,7 @@ const EnhancedLoanScreen = () => {
             
             <form onSubmit={handleRequestLoan} className="space-y-4">
               <div>
-                <label className=" text-sm font-medium mb-2 text-[var(--foreground)] flex items-center justify-between">
+                <label className="text-sm font-medium mb-2 text-[var(--foreground)] flex items-center justify-between">
                   <div className="flex items-center">
                     <ArrowRight className="mr-1 text-[var(--primary-color)]" size={16} />
                     Loan Amount (USDC)
@@ -274,7 +280,7 @@ const EnhancedLoanScreen = () => {
               </div>
               
               <div>
-                <label className=" text-sm font-medium mb-2 text-[var(--foreground)] flex items-center">
+                <label className="text-sm font-medium mb-2 text-[var(--foreground)] flex items-center">
                   <Clock className="mr-1 text-[var(--primary-color)]" size={16} />
                   Duration (days)
                 </label>

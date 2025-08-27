@@ -81,34 +81,37 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
   };
 
   const formatAddress = (address: string) => {
+    if (!address) return '';
     if (showFullAddress) return address;
     return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
   };
 
   const handleConnect = async () => {
     if (isConnecting) return;
-    const toastId = toast.loading('Connecting wallet...');
+    const toastId = toast.loading('Connecting wallet...', { style: { background: '#1a1a1a', color: '#ffffff' } });
     try {
       const address = await connectWallet();
       if (address) {
-        toast.success('Wallet connected successfully!', { id: toastId });
+        toast.success('Wallet connected successfully!', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
         if (redirectOnConnect) {
           router.push(redirectTo);
         }
+      } else {
+        toast.error('No wallet address returned', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       }
     } catch (error: any) {
-      toast.error(`Connection failed: ${error.message}`, { id: toastId });
+      toast.error(`Connection failed: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
     }
   };
 
   const handleDisconnect = async () => {
-    const toastId = toast.loading('Disconnecting wallet...');
+    const toastId = toast.loading('Disconnecting wallet...', { style: { background: '#1a1a1a', color: '#ffffff' } });
     try {
       await disconnectWallet();
       setIsDropdownOpen(false);
-      toast.success('Wallet disconnected successfully!', { id: toastId });
+      toast.success('Wallet disconnected successfully!', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
     } catch (error: any) {
-      toast.error(`Disconnection failed: ${error.message}`, { id: toastId });
+      toast.error(`Disconnection failed: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
     }
   };
 
@@ -116,13 +119,13 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
     if (!userAddress) return;
     navigator.clipboard.writeText(userAddress);
     setCopied(true);
-    toast.success('Address copied to clipboard');
+    toast.success('Address copied to clipboard', { style: { background: '#1a1a1a', color: '#ffffff' } });
     setTimeout(() => setCopied(false), 2000);
   };
 
   const viewOnExplorer = () => {
     if (!userAddress) return;
-    window.open(`https://explorer.soniclabs.com/address/${userAddress}`, '_blank');
+    window.open(`https://testnet.sonicscan.org/address/${userAddress}`, '_blank');
   };
 
   const getButtonContent = () => {
@@ -135,11 +138,11 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
       );
     }
 
-    if (isConnected) {
+    if (isConnected && userAddress) {
       return (
         <>
           {showWalletIcon && <Wallet className="mr-2 h-4 w-4" />}
-          {formatAddress(userAddress || '')}
+          {formatAddress(userAddress)}
           <ChevronDown 
             className={`ml-2 h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} 
           />
@@ -149,7 +152,7 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
 
     return (
       <>
-        <Wallet className="mr-2 h-4 w-4" />
+        {showWalletIcon && <Wallet className="mr-2 h-4 w-4" />}
         Connect Wallet
       </>
     );

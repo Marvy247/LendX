@@ -7,19 +7,31 @@ declare global {
 import { ethers } from 'ethers';
 
 // Sonic network configuration
-const SONIC_RPC_URL = 'https://rpc.blaze.soniclabs.com/';
+const SONIC_RPC_URL = 'https://rpc.testnet.soniclabs.com';
 const SONIC_CHAIN_ID = 57054;
+
+// Contract addresses (deployed on Sonic Sepolia)
+export const CONTRACT_ADDRESSES: Record<string, string> = {
+  'TreasuryContract': '0x793310d9254D801EF86f829264F04940139e9297',
+  'CollateralContract': '0xEb847E305bD74574cA2958B17128A406374298E2',
+  'LendingContractNFT': '0xBdd1A41b4C968731035A2CFA7da76bdE1412Da21',
+  'EthereumCollateralVerifier': '0xedb56878b7b341c8d61ba56f16ed1eb613b5827b',
+  'MockEthereumNFT': '0x0caC4e3004c452134eD59Db4bcb63128d2140Ace',
+  'TokenFaucet': '0x924BC596391c95902626aEefC849314A2D75E3A7',
+};
 
 // Token addresses
 export const TOKEN_ADDRESSES: Record<string, string> = {
   'STK': '0x90b88C638A233EF78d8f54e60e0e27352C03F59e',
-  'USDC': '0x97a15306364e1025e07010a7f79B9664638598AE'
+  'USDC': '0x97a15306364e1025e07010a7f79B9664638598AE',
+  'ETH': '0x844cf0dcAFE0c305df0f15eB8bde02459AaB74aB',
 };
 
 // Token decimals
 export const TOKEN_DECIMALS: Record<string, number> = {
   'STK': 18,
-  'USDC': 6
+  'USDC': 6,
+  'ETH': 18,
 };
 
 // Treasury token
@@ -119,7 +131,7 @@ const initializeMetaMaskSDK = async () => {
       const { default: MetaMaskSDK } = await import('@metamask/sdk');
       mmSdk = new MetaMaskSDK({
         dappMetadata: {
-          name: 'SonicFi Micro-Lending dApp',
+          name: 'Sonic Micro-Lending dApp',
           url: window.location.href
         }
       });
@@ -148,10 +160,10 @@ const switchToSonicNetwork = async (ethereum: any): Promise<void> => {
         method: 'wallet_addEthereumChain',
         params: [{
           chainId: `0x${SONIC_CHAIN_ID.toString(16)}`,
-          chainName: 'Sonic',
+          chainName: 'Sonic Sepolia',
           rpcUrls: [SONIC_RPC_URL],
-          nativeCurrency: { name: 'Sonic', symbol: '', decimals: 18 },
-          blockExplorerUrls: ['https://explorer.soniclabs.com/']
+          nativeCurrency: { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
+          blockExplorerUrls: ['https://testnet.sonicscan.org/']
         }]
       });
     } else {

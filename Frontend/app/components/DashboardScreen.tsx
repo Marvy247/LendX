@@ -43,7 +43,7 @@ interface Transaction {
 interface WalletViewProps {
   fetchWalletBalances: () => Promise<void>;
   loading: boolean;
-  walletBalance: { STK: string; USDC: string };
+  walletBalance: { STK: string; USDC: string; ETH: string };
   formatLastUpdate: () => string;
   userAddress: string | null;
   copyAddress: (address: string) => void;
@@ -56,8 +56,6 @@ interface WalletViewProps {
   setRecipient: (recipient: string) => void;
   isSending: boolean;
 }
-
-
 
 const WalletView: React.FC<WalletViewProps> = ({
   fetchWalletBalances,
@@ -75,8 +73,8 @@ const WalletView: React.FC<WalletViewProps> = ({
   setRecipient,
   isSending,
 }) => (
-  <div className="space-y-6">
-    <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+  <div className="space-y-6 bg-[var(--background)]">
+    <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-xl font-semibold text-[var(--foreground)] flex items-center">
           <Wallet className="mr-2 text-[var(--primary-color)]" />
@@ -98,7 +96,7 @@ const WalletView: React.FC<WalletViewProps> = ({
       </div>
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(2)].map((_, i) => (
+          {[...Array(3)].map((_, i) => (
             <div key={i} className="bg-[var(--card-background)] rounded-xl p-4 border border-[var(--border-color)] animate-pulse">
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
@@ -152,6 +150,23 @@ const WalletView: React.FC<WalletViewProps> = ({
               </div>
             </div>
           </div>
+          <div className="bg-[var(--card-background)] rounded-xl p-4 border border-[var(--border-color)] hover:border-emerald-500 transition-all group">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="p-2 bg-purple-500/10 rounded-lg mr-3 group-hover:bg-purple-500/20 transition-colors">
+                  <Gem className="text-[var(--primary-color)]" />
+                </div>
+                <div>
+                  <span className="font-medium text-[var(--foreground)]">ETH</span>
+                  <p className="text-xs text-[var(--primary-color)]">Native Token</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-xl font-bold text-[var(--foreground)]">{walletBalance.ETH}</p>
+                <p className="text-xs text-[var(--primary-color)]">≈ ${(parseFloat(walletBalance.ETH) * 2500).toFixed(2)}</p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
       <div className="text-xs text-[var(--primary-color)] flex items-center justify-between">
@@ -169,7 +184,7 @@ const WalletView: React.FC<WalletViewProps> = ({
       </div>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+      <div className="bg-[var(--background)] rounded-2xl p-6 mt-6 shadow-lg border border-[var(--border-color)]">
         <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
           <Send className="mr-2 text-[var(--primary-color)]" />
           Send Tokens
@@ -188,6 +203,7 @@ const WalletView: React.FC<WalletViewProps> = ({
             >
               <option value="STK">STK</option>
               <option value="USDC">USDC</option>
+              <option value="ETH">ETH</option>
             </select>
           </div>
           <div>
@@ -280,7 +296,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
   getTransactionStatusIcon,
 }) => {
   const totalTokenValue = balances.reduce((acc, token) => {
-    const value = parseFloat(token.formattedBalance) * (token.symbol === 'STK' ? 1.30 : 1);
+    const value = parseFloat(token.formattedBalance) * (token.symbol === 'STK' ? 1.30 : token.symbol === 'ETH' ? 2500 : 1);
     return acc + value;
   }, 0);
   const netWorth = totalTokenValue + (lockedNFT ? lockedNFT.estimatedValue : 0);
@@ -373,7 +389,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[...Array(2)].map((_, i) => (
+            {[...Array(3)].map((_, i) => (
               <div key={i} className="bg-[var(--input-background)] rounded-xl p-6 border border-[var(--border-color)] animate-pulse">
                 <div className="flex items-center justify-between">
                   <div>
@@ -402,7 +418,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
                   <div>
                     <div className="flex items-center mb-2">
                       <div className="p-2 bg-emerald-500/10 rounded-lg mr-3 group-hover:bg-emerald-500/20 transition-colors">
-                        {token.symbol === 'STK' ? (
+                        {token.symbol === 'STK' || token.symbol === 'ETH' ? (
                           <Gem className="text-[var(--primary-color)]" />
                         ) : (
                           <Banknote className="text-[var(--primary-color)]" />
@@ -426,7 +442,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="text-right">
                     <p className="text-2xl font-bold text-[var(--foreground)]">{token.formattedBalance}</p>
                     <p className="text-sm text-[var(--primary-color)]">
-                      ≈ ${(parseFloat(token.formattedBalance) * (token.symbol === 'STK' ? 1.30 : 1)).toFixed(2)}
+                      ≈ ${(parseFloat(token.formattedBalance) * (token.symbol === 'STK' ? 1.30 : token.symbol === 'ETH' ? 2500 : 1)).toFixed(2)}
                     </p>
                   </div>
                 </div>
@@ -436,7 +452,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
         )}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+        <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
           <h3 className="text-xl font-semibold text-[var(--foreground)] mb-5 flex items-center">
             <Zap className="mr-2 text-[var(--primary-color)]" />
             Quick Actions
@@ -496,7 +512,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
             </Link>
           </div>
         </div>
-        <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+        <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
           <div className="flex justify-between items-center mb-5">
             <h3 className="text-xl font-semibold text-[var(--foreground)] flex items-center">
               <History className="mr-2 text-[var(--primary-color)]" />
@@ -515,7 +531,7 @@ const OverviewView: React.FC<OverviewViewProps> = ({
               {(showAllTransactions ? transactions : transactions.slice(0, 5)).map((tx) => (
                 <div
                   key={tx.hash}
-                  className="p-3 bg-[var(--input-background)] rounded-lg hover:bg-[var(--input-background-hover)] transition-colors"
+                  className="p-3 bg-[var(--input-backgroubg-[varnd)] rounded-lg hover:bg-[var(--input-background-hover)] transition-colors"
                 >
                   <div className="flex items-start">
                     <div className="mt-1 mr-3">{getTransactionIcon(tx.type)}</div>
@@ -565,7 +581,7 @@ const DashboardScreen: React.FC = () => {
   const { transactions, trackTransaction } = useTransactionTracker();
   const [activeTab, setActiveTab] = useState<'wallet' | 'overview' | 'activity'>('wallet');
   const [balances, setBalances] = useState<TokenBalance[]>([]);
-  const [walletBalance, setWalletBalance] = useState({ STK: '0', USDC: '0' });
+  const [walletBalance, setWalletBalance] = useState({ STK: '0', USDC: '0', ETH: '0' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sendAmount, setSendAmount] = useState('');
@@ -580,6 +596,7 @@ const DashboardScreen: React.FC = () => {
   const tokens = [
     { symbol: 'STK', address: TOKEN_ADDRESSES['STK'], decimals: TOKEN_DECIMALS['STK'] },
     { symbol: 'USDC', address: TOKEN_ADDRESSES['USDC'], decimals: TOKEN_DECIMALS['USDC'] },
+    { symbol: 'ETH', address: TOKEN_ADDRESSES['ETH'], decimals: TOKEN_DECIMALS['ETH'] },
   ];
 
   useEffect(() => {
@@ -594,7 +611,8 @@ const DashboardScreen: React.FC = () => {
     try {
       const sBalance = await getBalance('STK');
       const usdcBalance = await getBalance('USDC');
-      setWalletBalance({ STK: sBalance, USDC: usdcBalance });
+      const ethBalance = await getBalance('ETH');
+      setWalletBalance({ STK: sBalance, USDC: usdcBalance, ETH: ethBalance });
       setLastUpdateTime(Date.now());
     } catch (error: any) {
       console.error('Error fetching wallet balances:', error);
@@ -645,8 +663,6 @@ const DashboardScreen: React.FC = () => {
     },
     [isConnected, userAddress, walletBalance, sendToken, sendAmount, recipient, trackTransaction, fetchWalletBalances]
   );
-
-  
 
   const loadRealBalances = useCallback(async () => {
     if (!isConnected || !userAddress) return;
@@ -756,7 +772,7 @@ const DashboardScreen: React.FC = () => {
             className={`whitespace-nowrap py-2 px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
               activeTab === 'wallet'
                 ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                : 'border-transparent text-[var(--background)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
             }`}
             aria-label="View wallet tab"
           >
@@ -768,7 +784,7 @@ const DashboardScreen: React.FC = () => {
             className={`whitespace-nowrap py-2 px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
               activeTab === 'overview'
                 ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                : 'border-transparent text-[var(--background)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
             }`}
             aria-label="View overview tab"
           >
@@ -780,7 +796,7 @@ const DashboardScreen: React.FC = () => {
             className={`whitespace-nowrap py-2 px-4 border-b-2 font-medium text-sm flex items-center transition-colors duration-200 ${
               activeTab === 'activity'
                 ? 'border-[var(--primary-color)] text-[var(--primary-color)]'
-                : 'border-transparent text-[var(--background)] hover:text-[var(--primary-color)] hover:border-gray-500'
+                : 'border-transparent text-[var(--foreground)] hover:text-[var(--primary-color)] hover:border-gray-500'
             }`}
             aria-label="View activity tab"
           >
@@ -796,7 +812,7 @@ const DashboardScreen: React.FC = () => {
         </div>
       )}
       {!isConnected ? (
-        <div className="text-center py-12 bg-[var(--card-background)] rounded-2xl shadow-lg p-6 border border-[var(--border-color)]">
+        <div className="text-center py-12 bg-[var(--background)] rounded-2xl shadow-lg p-6 border border-[var(--border-color)]">
           <div className="max-w-md mx-auto">
             <Wallet className="w-12 h-12 text-[var(--primary-color)] mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-[var(--foreground)] mb-2">Connect Your Wallet</h3>
@@ -840,7 +856,7 @@ const DashboardScreen: React.FC = () => {
             />
           )}
           {activeTab === 'activity' && (
-            <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg text-[var(--foreground)] border border-[var(--border-color)]">
+            <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg text-[var(--foreground)] border border-[var(--border-color)]">
               <h3 className="text-xl font-semibold text-[var(--foreground)] mb-5 flex items-center">
                 <History className="mr-2 text-[var(--primary-color)]" />
                 Transaction History
@@ -859,7 +875,6 @@ const DashboardScreen: React.FC = () => {
                             <div>
                               <span className="capitalize font-medium text-[var(--foreground)]">{tx.type}</span>
                               <div className="flex items-center mt-1">
-                                {getTransactionStatusIcon(tx.status)}
                                 <span className="text-xs text-[var(--foreground)] ml-1 capitalize">{tx.status}</span>
                               </div>
                             </div>
@@ -872,7 +887,7 @@ const DashboardScreen: React.FC = () => {
                           </div>
                           <div className="mt-2 flex items-center text-xs text-[var(--foreground)]">
                             <a
-                              href={`https://blaze.soniclabs.com/tx/${tx.hash}`}
+                              href={`https://explorer.soniclabs.com/tx/${tx.hash}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex items-center hover:text-[var(--primary-color)]"

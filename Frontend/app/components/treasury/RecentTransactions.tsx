@@ -14,7 +14,7 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions })
 
   if (!transactions || transactions.length === 0) {
     return (
-      <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
+      <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)]">
         <h3 className="text-xl font-semibold text-[var(--foreground)] mb-4">Recent Transactions</h3>
         <p className="text-sm text-[var(--foreground)]">No recent transactions.</p>
       </div>
@@ -55,7 +55,7 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions })
                 <p className="font-semibold text-[var(--foreground)] capitalize">{tx.type}</p>
                 <p className="text-xs text-[var(--foreground)]">{new Date(tx.timestamp).toLocaleString()}</p>
                 <a
-                  href={`https://blaze.soniclabs.com/tx/${tx.hash}`}
+                  href={`https://explorer.soniclabs.com/tx/${tx.hash}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-[var(--primary-color)] hover:underline flex items-center mt-1"

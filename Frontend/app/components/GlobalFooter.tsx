@@ -4,7 +4,7 @@ import { Coins, Send, Twitter, Linkedin, Youtube, Instagram } from 'lucide-react
 import styled from 'styled-components';
 
 const FooterContainer = styled.footer`
-  background-color: #0D1117;
+  background-color: #000;
   color: #8B949E;
   padding: 5rem 2rem 2rem;
   border-top: 1px solid #30363D;

@@ -7,7 +7,7 @@ import { useTransactionTracker } from '../hooks/useTransactionTracker';
 import { getUserLoan, repayLoan } from '../utils/web3';
 import ConnectWalletButton from './ConnectWalletButton';
 import { ethers } from 'ethers';
-import { Clock, Loader2, Shield, Wallet, Zap, Lock, Banknote, HandCoins, ArrowLeft } from 'lucide-react';
+import { Clock, Loader2, Shield, Wallet, Zap, Lock, Banknote, HandCoins, ArrowLeft, ExternalLink } from 'lucide-react';
 import { NFT } from '../hooks/useNFTData';
 import { useRouter } from 'next/navigation';
 
@@ -41,6 +41,7 @@ const EnhancedRepayScreen = () => {
       }
     } catch (error: any) {
       setErrorMessage(`Error fetching loan: ${error.message}`);
+      toast.error(`Error fetching loan: ${error.message}`, { style: { background: '#1a1a1a', color: '#ffffff' } });
     }
   }, [isConnected, userAddress]);
 
@@ -57,20 +58,21 @@ const EnhancedRepayScreen = () => {
   const handleRepay = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isConnected || !userAddress) {
-      toast.error('Wallet not connected');
+      toast.error('Wallet not connected', { style: { background: '#1a1a1a', color: '#ffffff' } });
       return;
     }
-    if (!repayAmount || parseFloat(repayAmount) <= 0) {
-      toast.error('Invalid repayment amount');
+    if (!repayAmount || parseFloat(repayAmount) <= 0 || isNaN(parseFloat(repayAmount))) {
+      toast.error('Invalid repayment amount', { style: { background: '#1a1a1a', color: '#ffffff' } });
       return;
     }
-    if (!loanInfo || parseFloat(repayAmount) < (parseFloat(loanInfo.amount) + parseFloat(loanInfo.interest))) {
-      toast.error(`Repayment must be at least the total due amount.`);
+    if (!loanInfo || parseFloat(repayAmount) < parseFloat(loanInfo.amount) + parseFloat(loanInfo.interest)) {
+      const totalDue = loanInfo ? (parseFloat(loanInfo.amount) + parseFloat(loanInfo.interest)).toFixed(2) : '0';
+      toast.error(`Repayment must be at least ${totalDue} USDC`, { style: { background: '#1a1a1a', color: '#ffffff' } });
       return;
     }
 
     setIsProcessing(true);
-    const toastId = toast.loading(`Repaying ${repayAmount} USDC...`);
+    const toastId = toast.loading(`Repaying ${repayAmount} USDC...`, { style: { background: '#1a1a1a', color: '#ffffff' } });
     try {
       const success = await repayLoan(repayAmount, 'USDC');
       if (success) {
@@ -79,14 +81,28 @@ const EnhancedRepayScreen = () => {
         setLoanInfo(null);
         localStorage.removeItem('lockedNFT');
         setLockedNFT(null);
-        toast.success(`Repaid ${repayAmount} USDC successfully! Your NFT is now unlocked.`, { id: toastId });
+        toast.success(
+          <div>
+            Repaid {repayAmount} USDC successfully! Your NFT is now unlocked.
+            <a
+              href={`https://explorer.soniclabs.com/tx/${transactionHash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center text-blue-400 hover:underline mt-2"
+            >
+              View on Sonic Testnet Explorer
+              <ExternalLink size={14} className="ml-1" />
+            </a>
+          </div>,
+          { id: toastId, duration: 5000, style: { background: '#1a1a1a', color: '#ffffff' } }
+        );
         setRepayAmount('');
         setIsRepaid(true);
       } else {
-        toast.error('Repayment failed', { id: toastId });
+        toast.error('Repayment failed', { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
       }
     } catch (error: any) {
-      toast.error(`Repayment failed: ${error.message}`, { id: toastId });
+      toast.error(`Repayment failed: ${error.message}`, { id: toastId, style: { background: '#1a1a1a', color: '#ffffff' } });
     } finally {
       setIsProcessing(false);
     }
@@ -100,14 +116,14 @@ const EnhancedRepayScreen = () => {
             {isRepaid ? 'Loan Repaid Successfully' : 'Repay Your Loan'}
           </h2>
           <p className="text-[var(--foreground)]">
-            {isRepaid ? 'Your collateral is now unlocked.' : 'Settle your outstanding loan to unlock your NFT collateral.'}
+            {isRepaid ? 'Your collateral is now unlocked.' : 'Settle your outstanding loan on Sonic Testnet to unlock your NFT collateral.'}
           </p>
         </div>
 
         {errorMessage && !isRepaid && (
-          <div className="bg-red-800 border-l-4 border-red-500 rounded p-4 mb-6 flex items-center">
-            <Shield className="text-red-400 mr-2" />
-            <p className="text-red-200">{errorMessage}</p>
+          <div className="bg-[var(--red)]/10 border-l-4 border-[var(--red)] rounded p-4 mb-6 flex items-center">
+            <Shield className="text-[var(--red)] mr-2" />
+            <p className="text-[var(--foreground)]">{errorMessage}</p>
           </div>
         )}
 
@@ -157,7 +173,7 @@ const EnhancedRepayScreen = () => {
                   <span className="text-[var(--primary-color)]">Due Date:</span>
                   <span className="font-mono text-[var(--foreground)]">{loanInfo.dueDate}</span>
                 </div>
-                <div className="border-t border-gray-700 my-2"></div>
+                <div className="border-t border-[var(--border-color)] my-2"></div>
                 <div className="flex justify-between text-lg font-bold">
                   <span className="text-[var(--primary-color)]">Total Due:</span>
                   <span className="font-mono text-[var(--foreground)]">{(parseFloat(loanInfo.amount) + parseFloat(loanInfo.interest)).toFixed(2)} USDC</span>
@@ -175,6 +191,7 @@ const EnhancedRepayScreen = () => {
                         src={lockedNFT.image}
                         alt={lockedNFT.name}
                         className="w-full h-auto rounded-lg object-cover aspect-square border-2 border-[var(--primary-color)]"
+                        onError={(e) => (e.target as HTMLImageElement).src = '/placeholder-nft.png'}
                       />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -204,7 +221,7 @@ const EnhancedRepayScreen = () => {
                     <button
                       type="button"
                       onClick={() => setRepayAmount((parseFloat(loanInfo.amount) + parseFloat(loanInfo.interest)).toFixed(2))}
-                      className="text-xs bg-gray-700 hover:bg-gray-600 text-white px-2 py-1 rounded-md"
+                      className="text-xs bg-[var(--input-background)] hover:bg-[var(--border-color)] text-[var(--foreground)] px-2 py-1 rounded-md"
                     >
                       Max
                     </button>

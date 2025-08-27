@@ -35,7 +35,6 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Enhanced connection state persistence
   useEffect(() => {
     const loadWalletState = async () => {
       try {
@@ -43,19 +42,16 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
         const savedConnected = localStorage.getItem('walletConnected') === 'true';
         const savedTimestamp = localStorage.getItem('walletConnectionTimestamp');
         
-        // Check if connection is still valid (within 24 hours)
         const isConnectionValid = savedTimestamp && 
           (Date.now() - parseInt(savedTimestamp)) < (24 * 60 * 60 * 1000);
         
         if (savedAddress && savedConnected && isConnectionValid) {
-          // Try to reconnect silently
           await attemptSilentReconnection(savedAddress);
         } else {
-          // Clear expired connection
           clearWalletState();
         }
-      } catch (error) {
-        console.error('Failed to load wallet state:', error);
+      } catch (err) {
+        console.error('Failed to load wallet state:', err);
         clearWalletState();
       }
     };
@@ -63,18 +59,15 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     loadWalletState();
   }, []);
 
-  // Enhanced tab visibility handling
   useEffect(() => {
     const handleVisibilityChange = async () => {
       if (!document.hidden && isConnected) {
-        // Tab became visible, verify connection
         await verifyConnection();
       }
     };
 
     const handleFocus = async () => {
       if (isConnected) {
-        // Window gained focus, refresh state
         await refreshBalance();
       }
     };
@@ -88,6 +81,27 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     };
   }, [isConnected]);
 
+  // Add network change listener for Sonic Sepolia (chainId 57054)
+  useEffect(() => {
+    if (typeof window.ethereum !== 'undefined') {
+      window.ethereum.on('chainChanged', (chainId: string) => {
+        if (parseInt(chainId, 16) !== 57054) {
+          setError('Please switch to Sonic Sepolia network');
+          disconnectWallet();
+        }
+      });
+      window.ethereum.on('accountsChanged', (accounts: string[]) => {
+        if (accounts.length > 0) {
+          setUserAddress(accounts[0]);
+          setIsConnected(true);
+          refreshBalance();
+        } else {
+          clearWalletState();
+        }
+      });
+    }
+  }, []);
+
   const attemptSilentReconnection = async (expectedAddress: string) => {
     try {
       const currentAddress = await getUserAddress();
@@ -99,7 +113,7 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
       } else {
         clearWalletState();
       }
-    } catch (error) {
+    } catch (err) {
       clearWalletState();
     }
   };
@@ -108,13 +122,11 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     try {
       const currentAddress = await getUserAddress();
       if (!currentAddress || currentAddress !== userAddress) {
-        // Connection lost, try to reconnect
         await connectWalletHandler();
       } else {
-        // Connection valid, refresh balance
         await refreshBalance();
       }
-    } catch (error) {
+    } catch (err) {
       setError('Connection verification failed');
       await disconnectWallet();
     }
@@ -124,13 +136,11 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     localStorage.removeItem('walletAddress');
     localStorage.removeItem('walletConnected');
     localStorage.removeItem('walletConnectionTimestamp');
-    
-    // Clear cookie for middleware
     document.cookie = 'wallet-connected=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    
     setIsConnected(false);
     setUserAddress(null);
     setBalance({ STK: '0', USDC: '0' });
+    setError(null);
   };
 
   const connectWalletHandler = async () => {
@@ -138,20 +148,43 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     setError(null);
     
     try {
+      // Verify Sonic Sepolia network
+      if (window.ethereum) {
+        const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+        if (parseInt(chainId, 16) !== 57054) {
+          try {
+            await window.ethereum.request({
+              method: 'wallet_switchEthereumChain',
+              params: [{ chainId: '0x3909' }], // 57054 in hex
+            });
+          } catch (switchError: any) {
+            if (switchError.code === 4902) {
+              await window.ethereum.request({
+                method: 'wallet_addEthereumChain',
+                params: [{
+                  chainId: '0x3909',
+                  chainName: 'Sonic Sepolia',
+                  nativeCurrency: { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
+                  rpcUrls: ['https://rpc.testnet.soniclabs.com/'],
+                  blockExplorerUrls: ['https://testnet.sonicscan.org/'],
+                }],
+              });
+            } else {
+              throw switchError;
+            }
+          }
+        }
+      }
+
       const address = await connectWallet();
       if (address) {
         setUserAddress(address);
         setIsConnected(true);
         setError(null);
-        
-        // Save connection state
         localStorage.setItem('walletAddress', address);
         localStorage.setItem('walletConnected', 'true');
         localStorage.setItem('walletConnectionTimestamp', Date.now().toString());
-        
-        // Set cookie for middleware
-        document.cookie = 'wallet-connected=true; path=/; max-age=86400'; // 24 hours
-        
+        document.cookie = 'wallet-connected=true; path=/; max-age=86400';
         await refreshBalance();
         return address;
       } else {
@@ -169,35 +202,24 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
 
   const disconnectWallet = async () => {
     try {
-      // Check if MetaMask is installed and connected
       if (window.ethereum) {
         try {
-          // Attempt to disconnect from MetaMask by revoking permissions
           await window.ethereum.request({
             method: 'wallet_revokePermissions',
-            params: [
-              {
-                eth_accounts: {},
-              },
-            ],
+            params: [{ eth_accounts: {} }],
           });
         } catch (err) {
           console.warn('MetaMask revoke permissions not supported:', err);
         }
-
-        // Remove MetaMask event listeners
         if (window.ethereum.isMetaMask) {
           window.ethereum.removeAllListeners(['accountsChanged', 'chainChanged']);
         }
       }
-
-      // Clear app state
       clearWalletState();
-      setError(null);
     } catch (error: any) {
       console.error('Disconnection error:', error);
       setError(error.message || 'Failed to disconnect wallet');
-      throw error; // Propagate error to the caller
+      throw error;
     }
   };
 
@@ -206,12 +228,13 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
       try {
         const [sBalance, usdcBalance] = await Promise.all([
           getBalance('STK'),
-          getBalance('USDC')
+          getBalance('USDC'),
         ]);
-        
         setBalance({ STK: sBalance, USDC: usdcBalance });
-      } catch (error) {
+        setError(null);
+      } catch (error: any) {
         console.error('Failed to refresh balance:', error);
+        setError('Failed to refresh balance');
       }
     }
   };

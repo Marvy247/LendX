@@ -16,7 +16,7 @@ interface TreasuryStatsProps {
 
 const TreasuryStats: React.FC<TreasuryStatsProps> = ({ loading, treasuryData }) => {
   return (
-    <div className="bg-[var(--card-background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
+    <div className="bg-[var(--background)] rounded-2xl p-6 shadow-lg border border-[var(--border-color)] hover:border-emerald-500 transition-all">
       <h3 className="text-xl sm:text-2xl font-semibold text-[var(--foreground)] mb-4 flex items-center">
         <PieChart className="mr-2 text-[var(--primary-color)]" size={20} />
         Treasury Overview

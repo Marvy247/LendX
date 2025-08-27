@@ -8,7 +8,7 @@ import styled, { css } from 'styled-components';
 import ConnectWalletButton from './ConnectWalletButton';
 
 const HeaderContainer = styled.header`
-  background-color: #0D1117;
+  background-color: #000;
   border-bottom: 1px solid #30363D;
   position: sticky;
   top: 0;
