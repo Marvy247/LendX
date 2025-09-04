@@ -9,7 +9,7 @@ import "../src/TestTokens.sol";
  * @dev Deployment script for S token and USDC tokens to specific address
  */
 contract DeployTokensToAddress is Script {
-    // Sonic testnet RPC: https://rpc.blaze.soniclabs.com
+    // Sonic mainnet RPC: https://rpc.soniclabs.com
     // Chain ID: 57054
     
     function run() external {

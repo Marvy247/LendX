@@ -5,7 +5,7 @@ import "forge-std/Script.sol";
 import "../src/TestTokens.sol";
 
 contract DeployTestTokensDirect is Script {
-    // Sonic testnet RPC: https://rpc.blaze.soniclabs.com
+    // Sonic mainnet RPC: https://rpc.soniclabs.com
     // Chain ID: 57054
     
     function run() external {

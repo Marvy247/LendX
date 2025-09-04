@@ -81,12 +81,12 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     };
   }, [isConnected]);
 
-  // Add network change listener for Sonic Sepolia (chainId 57054)
+  // Add network change listener for Sonic Mainnet (chainId 146)
   useEffect(() => {
     if (typeof window.ethereum !== 'undefined') {
       window.ethereum.on('chainChanged', (chainId: string) => {
-        if (parseInt(chainId, 16) !== 57054) {
-          setError('Please switch to Sonic Sepolia network');
+        if (parseInt(chainId, 16) !== 146) {
+          setError('Please switch to Sonic Mainnet network');
           disconnectWallet();
         }
       });
@@ -148,25 +148,25 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({ children }) => {
     setError(null);
     
     try {
-      // Verify Sonic Sepolia network
+      // Verify Sonic Mainnet network
       if (window.ethereum) {
         const chainId = await window.ethereum.request({ method: 'eth_chainId' });
-        if (parseInt(chainId, 16) !== 57054) {
+        if (parseInt(chainId, 16) !== 146) {
           try {
             await window.ethereum.request({
               method: 'wallet_switchEthereumChain',
-              params: [{ chainId: '0x3909' }], // 57054 in hex
+              params: [{ chainId: '0x92' }], // 146 in hex
             });
           } catch (switchError: any) {
             if (switchError.code === 4902) {
               await window.ethereum.request({
                 method: 'wallet_addEthereumChain',
                 params: [{
-                  chainId: '0x3909',
-                  chainName: 'Sonic Sepolia',
-                  nativeCurrency: { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
-                  rpcUrls: ['https://rpc.testnet.soniclabs.com/'],
-                  blockExplorerUrls: ['https://testnet.sonicscan.org/'],
+                  chainId: '0x92',
+                  chainName: 'Sonic Mainnet',
+                  nativeCurrency: { name: 'Sonic Token', symbol: 'STK', decimals: 18 },
+                  rpcUrls: ['https://rpc.soniclabs.com'],
+                  blockExplorerUrls: ['https://explorer.soniclabs.com'],
                 }],
               });
             } else {

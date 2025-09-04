@@ -18,7 +18,7 @@ fi
 # Check if RPC_URL is set
 if [ -z "$RPC_URL" ]; then
     echo "❌ Error: RPC_URL environment variable not set"
-    echo "Please set RPC_URL: export RPC_URL=https://rpc.blaze.soniclabs.com"
+    echo "Please set RPC_URL: export RPC_URL=https://rpc.soniclabs.com"
     exit 1
 fi
 
@@ -28,7 +28,7 @@ forge script script/DeployTokensToAddress.s.sol:DeployTokensToAddress \
   --private-key $PRIVATE_KEY \
   --broadcast \
   --verify \
-  --chain-id 57054
+  --chain-id 146
 
 echo ""
 echo "✅ Deployment complete!"

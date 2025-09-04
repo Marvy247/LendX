@@ -169,11 +169,11 @@ forge install
 3. **Environment variables**:
 Create `.env.local` in the Frontend directory:
 ```bash
-NEXT_PUBLIC_RPC_URL=https://rpc.blaze.soniclabs.com
-NEXT_PUBLIC_CHAIN_ID=64165
-NEXT_PUBLIC_LENDING_CONTRACT=0xYourLendingContractAddress
-NEXT_PUBLIC_COLLATERAL_CONTRACT=0xYourCollateralContractAddress
-NEXT_PUBLIC_TREASURY_CONTRACT=0xYourTreasuryContractAddress
+NEXT_PUBLIC_RPC_URL=https://rpc.soniclabs.com
+NEXT_PUBLIC_CHAIN_ID=146
+NEXT_PUBLIC_LENDING_CONTRACT=0x44644Ededc4f35d02141479e8202E0DA719695e4
+NEXT_PUBLIC_COLLATERAL_CONTRACT=0x1E967705de6B18F8FC0b15697C86Fbe6010bE581
+NEXT_PUBLIC_TREASURY_CONTRACT=0x3eDff67b31222FD8B4617A32cB0984C11574f75e
 NEXT_PUBLIC_UNISWAP_ROUTER=0x086d426f8b653b88a2d6d03051c8b4ab8783be2b
 ```
 
@@ -215,20 +215,14 @@ npm test
 
 ## 🔗 Contract Addresses
 
-### Sonic Blaze Testnet
-| Contract | Address |
-|----------|---------|
-| LendingContract | `0xD30e5677076cd736d0704D0B1A1E57D7766F3B6f` |
-| CollateralContract | `0x2cb425975626593A35D570C6E0bCEe53fca1eaFE` |
-| TreasuryContract | `0x793310d9254D801EF86f829264F04940139e9297` |
-| Uniswap V3 Router | `0x086d426f8b653b88a2d6d03051c8b4ab8783be2b` |
-
 ### Sonic Mainnet
 | Contract | Address |
 |----------|---------|
-| LendingContract | `Coming Soon` |
-| CollateralContract | `Coming Soon` |
-| TreasuryContract | `Coming Soon` |
+| LendingContractNFT | `0x44644Ededc4f35d02141479e8202E0DA719695e4` |
+| CollateralContract | `0x1E967705de6B18F8FC0b15697C86Fbe6010bE581` |
+| TreasuryContract | `0x3eDff67b31222FD8B4617A32cB0984C11574f75e` |
+| EthereumCollateralVerifier | `0xe45007fE3Ade114805A4F16463493BD4F07b7d4F` |
+| Uniswap V3 Router | `0x086d426f8b653b88a2d6d03051c8b4ab8783be2b` |
 
 ## 📊 API Documentation
 

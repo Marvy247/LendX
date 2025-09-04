@@ -1,15 +1,15 @@
 export const CONTRACT_ADDRESSES = {
 
   // Test Tokens
-  TEST_STK: "0x90b88C638A233EF78d8f54e60e0e27352C03F59e",
-  TEST_USDC: "0x97a15306364e1025e07010a7f79B9664638598AE",
-  TEST_ETH: "0x844cf0dcAFE0c305df0f15eB8bde02459AaB74aB",
+  TEST_STK: "0x065369cE5998353C9b2B92983921B33DbB26AbDa",
+  TEST_USDC: "0x2d7375EF43dE593DEFab68633470fCe947d64579",
+  TEST_ETH: "0xD19a3F7535C5bDFb627fB52536F51679Ed5FD0dE",
   
   // Core Contracts
-  LENDING_CONTRACT: "0xD30e5677076cd736d0704D0B1A1E57D7766F3B6f",
-  COLLATERAL_CONTRACT: "0xEb847E305bD74574cA2958B17128A406374298E2",
-  TREASURY_CONTRACT: "0x793310d9254D801EF86f829264F04940139e9297",
-  ETHEREUM_COLLATERAL_VERIFIER: "0xedb56878b7b341c8d61ba56f16ed1eb613b5827b",
+  LENDING_CONTRACT: "0x44644Ededc4f35d02141479e8202E0DA719695e4",
+  COLLATERAL_CONTRACT: "0x1E967705de6B18F8FC0b15697C86Fbe6010bE581",
+  TREASURY_CONTRACT: "0x3eDff67b31222FD8B4617A32cB0984C11574f75e",
+  ETHEREUM_COLLATERAL_VERIFIER: "0xe45007fE3Ade114805A4F16463493BD4F07b7d4F",
   
   // Additional Contracts
   MOCK_ETHEREUM_NFT: "0x0caC4e3004c452134eD59Db4bcb63128d2140Ace",
@@ -23,13 +23,13 @@ export const DEMO_WALLETS = {
   CHARITY: "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
 };
 
-export const SONIC_TESTNET_CONFIG = {
-  chainId: 4202,
-  rpcUrl: 'https://rpc.blaze.soniclabs.com',
+export const SONIC_MAINNET_CONFIG = {
+  chainId: 146,
+  rpcUrl: 'https://rpc.soniclabs.com',
   blockExplorer: 'https://explorer.soniclabs.com',
   nativeCurrency: {
-    name: 'Sepolia ETH',
-    symbol: 'ETH',
+    name: 'Sonic Token',
+    symbol: 'STK',
     decimals: 18
   }
 };
@@ -47,18 +47,18 @@ export const TOKEN_SYMBOLS = {
 };
 
 export const NETWORKS = {
-  SonicTestnet: {
-    chainId: 4202,
-    name: 'Sonic Testnet',
-    rpcUrl: 'https://rpc.blaze.soniclabs.com',
+  SonicMainnet: {
+    chainId: 146,
+    name: 'Sonic Mainnet',
+    rpcUrl: 'https://rpc.soniclabs.com',
     blockExplorer: 'https://explorer.soniclabs.com',
     nativeCurrency: {
       name: 'Sonic Token',
       symbol: 'STK',
       decimals: 18
     },
-    testnet: true
+    testnet: false
   }
 };
 
-export const DEFAULT_NETWORK = NETWORKS.SonicTestnet;
+export const DEFAULT_NETWORK = NETWORKS.SonicMainnet;

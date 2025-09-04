@@ -7,24 +7,24 @@ declare global {
 import { ethers } from 'ethers';
 
 // Sonic network configuration
-const SONIC_RPC_URL = 'https://rpc.testnet.soniclabs.com';
-const SONIC_CHAIN_ID = 57054;
+const SONIC_RPC_URL = 'https://rpc.soniclabs.com';
+const SONIC_CHAIN_ID = 146;
 
 // Contract addresses (deployed on Sonic Sepolia)
 export const CONTRACT_ADDRESSES: Record<string, string> = {
-  'TreasuryContract': '0x793310d9254D801EF86f829264F04940139e9297',
-  'CollateralContract': '0xEb847E305bD74574cA2958B17128A406374298E2',
-  'LendingContractNFT': '0xBdd1A41b4C968731035A2CFA7da76bdE1412Da21',
-  'EthereumCollateralVerifier': '0xedb56878b7b341c8d61ba56f16ed1eb613b5827b',
+  'TreasuryContract': '0x3eDff67b31222FD8B4617A32cB0984C11574f75e',
+  'CollateralContract': '0x1E967705de6B18F8FC0b15697C86Fbe6010bE581',
+  'LendingContractNFT': '0x44644Ededc4f35d02141479e8202E0DA719695e4',
+  'EthereumCollateralVerifier': '0xe45007fE3Ade114805A4F16463493BD4F07b7d4F',
   'MockEthereumNFT': '0x0caC4e3004c452134eD59Db4bcb63128d2140Ace',
   'TokenFaucet': '0x924BC596391c95902626aEefC849314A2D75E3A7',
 };
 
 // Token addresses
 export const TOKEN_ADDRESSES: Record<string, string> = {
-  'STK': '0x90b88C638A233EF78d8f54e60e0e27352C03F59e',
-  'USDC': '0x97a15306364e1025e07010a7f79B9664638598AE',
-  'ETH': '0x844cf0dcAFE0c305df0f15eB8bde02459AaB74aB',
+  'STK': '0x065369cE5998353C9b2B92983921B33DbB26AbDa',
+  'USDC': '0x2d7375EF43dE593DEFab68633470fCe947d64579',
+  'ETH': '0xD19a3F7535C5bDFb627fB52536F51679Ed5FD0dE',
 };
 
 // Token decimals
@@ -160,10 +160,10 @@ const switchToSonicNetwork = async (ethereum: any): Promise<void> => {
         method: 'wallet_addEthereumChain',
         params: [{
           chainId: `0x${SONIC_CHAIN_ID.toString(16)}`,
-          chainName: 'Sonic Sepolia',
+          chainName: 'Sonic Mainnet',
           rpcUrls: [SONIC_RPC_URL],
-          nativeCurrency: { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
-          blockExplorerUrls: ['https://testnet.sonicscan.org/']
+          nativeCurrency: { name: 'Sonic Token', symbol: 'STK', decimals: 18 },
+          blockExplorerUrls: ['https://explorer.soniclabs.com']
         }]
       });
     } else {

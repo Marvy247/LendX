@@ -5,11 +5,11 @@ import "forge-std/Script.sol";
 import "../src/TestTokens.sol";
 
 contract DeployTestTokens is Script {
-    // Sonic testnet RPC: https://rpc.blaze.soniclabs.com
+    // Sonic mainnet RPC: https://rpc.soniclabs.com
     // Chain ID: 57054
     
     function run() external {
-        uint256 deployerPrivateKey = 0x0000000000000000000000000000000000000000000000000000000000000001;
+        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address targetAddress = 0x1D72DB7feb21bf0A3C3D094401C7c56fA10ab013;
         
         vm.startBroadcast(deployerPrivateKey);

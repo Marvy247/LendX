@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useWallet } from '../contexts/WalletContext';
+import { SONIC_MAINNET_CONFIG } from '../config/addresses';
 import { 
   Copy,
   ExternalLink,
@@ -125,7 +126,7 @@ const ConnectWalletButton: React.FC<ConnectWalletButtonProps> = ({
 
   const viewOnExplorer = () => {
     if (!userAddress) return;
-    window.open(`https://testnet.sonicscan.org/address/${userAddress}`, '_blank');
+    window.open(`${SONIC_MAINNET_CONFIG.blockExplorer}/address/${userAddress}`, '_blank');
   };
 
   const getButtonContent = () => {

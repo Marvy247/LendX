@@ -2,11 +2,18 @@
 pragma solidity ^0.8.20;
 
 import "forge-std/Script.sol";
-import "../src/LendingContract.sol";
+import "../src/LendingContractNFT.sol";
+import "../src/EthereumCollateralVerifier.sol";
+import "../src/TreasuryContract.sol";
+import "../src/CollateralContract.sol";
 
 contract DeployScript is Script {
-    // Uniswap V3 Router address on Sonic Blaze testnet
-    address constant UNISWAP_ROUTER_ADDRESS = 0x086D426f8B653b88a2d6D03051C8b4aB8783Be2b;
+    // Uniswap V3 Router address on Sonic mainnet
+    address constant UNISWAP_ROUTER_ADDRESS = 0x9c3DFddEAb8c67F6ef3D9114c11Bf1136Ad9b5E7;
+    // Chainlink CCIP Router address on Sonic mainnet
+    address constant CCIP_ROUTER_ADDRESS = 0x9c3DFddEAb8c67F6ef3D9114c11Bf1136Ad9b5E7;
+    // USDC address on Sonic mainnet
+    address constant USDC_ADDRESS = 0xA4879Fed32Ecbef99399e5cbC247E533421C4eC6;
 
     function run() external {
         // Read private key as string and add "0x" prefix if missing
@@ -18,10 +25,21 @@ contract DeployScript is Script {
         uint256 deployerPrivateKey = vm.parseUint(privateKeyString);
         vm.startBroadcast(deployerPrivateKey);
 
-        // Deploy the LendingContract
-        LendingContract lendingContract = new LendingContract(UNISWAP_ROUTER_ADDRESS);
-        
-        console.log("LendingContract deployed at: ", address(lendingContract));
+        // Deploy the CollateralContract
+        CollateralContract collateralContract = new CollateralContract(CCIP_ROUTER_ADDRESS);
+        console.log("CollateralContract deployed at: ", address(collateralContract));
+
+        // Deploy the TreasuryContract
+        TreasuryContract treasuryContract = new TreasuryContract{salt: bytes32(0)}(USDC_ADDRESS);
+        console.log("TreasuryContract deployed at: ", address(treasuryContract));
+
+        // Deploy the EthereumCollateralVerifier
+        EthereumCollateralVerifier verifier = new EthereumCollateralVerifier{salt: bytes32(0)}();
+        console.log("EthereumCollateralVerifier deployed at: ", address(verifier));
+
+        // Deploy the LendingContractNFT
+        LendingContractNFT lendingContractNFT = new LendingContractNFT{salt: bytes32(0)}(UNISWAP_ROUTER_ADDRESS, address(collateralContract));
+        console.log("LendingContractNFT deployed at: ", address(lendingContractNFT));
 
         vm.stopBroadcast();
     }

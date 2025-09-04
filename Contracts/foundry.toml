@@ -12,8 +12,15 @@ remappings = [
 ]
 
 # Sonic Testnet configuration
-[profile.sonic]
-sonic_rpc_url = "https://rpc.blaze.soniclabs.com/"
-chain_id = 57054
+[rpc_endpoints]
+sonic_mainnet = "https://rpc.soniclabs.com"
+
+[etherscan]
+sonic_mainnet = { key = "anything", url = "https://explorer.soniclabs.com/api" }
+
+# Sonic Mainnet configuration
+[profile.sonic-mainnet]
+sonic_mainnet_rpc_url = "https://rpc.soniclabs.com/"
+chain_id = 146
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
